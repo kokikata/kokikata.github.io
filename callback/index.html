@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>認証コード</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #1a1a1a;
+      background: #f6f6f6;
+    }
+    main {
+      max-width: 40rem;
+      margin: 3rem auto;
+      padding: 1.5rem;
+      background: #fff;
+      border-radius: 12px;
+    }
+    #code {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 1rem 0;
+      padding: 0.75rem;
+      font-family: ui-monospace, monospace;
+      font-size: 1rem;
+      word-break: break-all;
+      background: #f0f0f0;
+      border-radius: 8px;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 1rem 1.25rem;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #fff;
+      background: #0b57d0;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #9aa0a6;
+      cursor: default;
+    }
+    #status { min-height: 1.5rem; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>認証コード</h1>
+    <p id="message"></p>
+    <code id="code" hidden></code>
+    <button id="copy" type="button" hidden>コピー</button>
+    <p id="status" role="status"></p>
+  </main>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var code = params.get("code");
+      var message = document.getElementById("message");
+      var codeEl = document.getElementById("code");
+      var copyBtn = document.getElementById("copy");
+      var statusEl = document.getElementById("status");
+
+      if (!code) {
+        message.textContent = "認証コードがありません。";
+        return;
+      }
+
+      message.textContent = "次の認証コードをコピーしてください。このページはコードをどこにも送信しません。";
+      codeEl.hidden = false;
+      codeEl.textContent = code;
+      copyBtn.hidden = false;
+
+      copyBtn.addEventListener("click", function () {
+        function copied() {
+          statusEl.textContent = "コピーしました。";
+        }
+        function failed() {
+          statusEl.textContent = "コピーできませんでした。コードを手動で選択してください。";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(copied, failed);
+          return;
+        }
+        failed();
+      });
+    })();
+  </script>
+</body>
+</html>
